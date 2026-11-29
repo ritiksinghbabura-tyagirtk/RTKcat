@@ -44,13 +44,16 @@ fun RTKTelegramManagerApp() {
     val context = LocalContext.current
     val storage = remember { SecureStorage(context.applicationContext) }
     var setupComplete by remember { mutableStateOf(storage.isSetupComplete()) }
+    val uiConfig = remember { SetupUiConfig.load(context.applicationContext) }
 
     MaterialTheme(
-        colorScheme = lightColorScheme(
-            primary = Color(0xFF6750A4),
-            secondary = Color(0xFF625B71),
-            background = Color(0xFFF9F7FC),
-            surface = Color.White
+        colorScheme = darkColorScheme(
+            primary = uiConfig.primary,
+            secondary = uiConfig.secondary,
+            background = uiConfig.background,
+            surface = uiConfig.surface,
+            onSurface = uiConfig.text,
+            onSurfaceVariant = uiConfig.muted
         )
     ) {
         Surface(
@@ -59,6 +62,7 @@ fun RTKTelegramManagerApp() {
         ) {
             if (!setupComplete) {
                 SetupScreen(
+                    uiConfig = uiConfig,
                     onSetupComplete = {
                         setupComplete = true
                     }
@@ -71,7 +75,7 @@ fun RTKTelegramManagerApp() {
 }
 
 @Composable
-fun SetupScreen(onSetupComplete: () -> Unit) {
+fun SetupScreen(uiConfig: SetupUiConfig, onSetupComplete: () -> Unit) {
     val context = LocalContext.current
     val storage = remember { SecureStorage(context.applicationContext) }
 
@@ -139,13 +143,13 @@ fun SetupScreen(onSetupComplete: () -> Unit) {
         Spacer(Modifier.height(16.dp))
 
         Text(
-            "RTK Telegram Manager",
+            uiConfig.brand,
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
 
         Text(
-            "Secure remote device management",
+            uiConfig.subtitle,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
@@ -161,14 +165,14 @@ fun SetupScreen(onSetupComplete: () -> Unit) {
         when (step) {
             1 -> {
                 Text(
-                    "Developer Authentication",
+                    uiConfig.step1Heading,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
 
                 Spacer(Modifier.height(8.dp))
 
-                Text("Enter Developer Key to load configuration.")
+                Text(uiConfig.step1Description)
 
                 Spacer(Modifier.height(18.dp))
 
@@ -179,7 +183,7 @@ fun SetupScreen(onSetupComplete: () -> Unit) {
                         developerError = null
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Developer Key") },
+                    label = { Text(uiConfig.step1Field) },
                     singleLine = true
                 )
 
@@ -212,7 +216,7 @@ fun SetupScreen(onSetupComplete: () -> Unit) {
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("VERIFY & CONTINUE")
+                    Text(uiConfig.step1Button)
                 }
 
                 developerError?.let {
@@ -223,16 +227,25 @@ fun SetupScreen(onSetupComplete: () -> Unit) {
 
             2 -> {
                 Text(
-                    "Required Permissions",
+                    uiConfig.step2Heading,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
 
                 Spacer(Modifier.height(8.dp))
 
-                Text("Grant all necessary permissions for full service functionality.")
+                Text(uiConfig.step2Description)
 
                 Spacer(Modifier.height(18.dp))
+
+                Text(
+                    uiConfig.permissionHeading,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(uiConfig.permissionDescription)
+                Spacer(Modifier.height(12.dp))
 
                 Button(
                     onClick = {
@@ -242,7 +255,7 @@ fun SetupScreen(onSetupComplete: () -> Unit) {
                 ) {
                     Icon(Icons.Default.Security, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text("GRANT ALL PERMISSIONS ⚡")
+                    Text(uiConfig.permissionButton)
                 }
 
                 Spacer(Modifier.height(12.dp))
@@ -259,11 +272,13 @@ fun SetupScreen(onSetupComplete: () -> Unit) {
                         modifier = Modifier.padding(16.dp)
                     ) {
                         Text(
-                            text = "🛡️ DEVICE MANAGEMENT",
+                            text = uiConfig.deviceHeading,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
 
+                        Spacer(Modifier.height(8.dp))
+                        Text(uiConfig.deviceDescription)
                         Spacer(Modifier.height(8.dp))
 
                         Text(
@@ -313,7 +328,7 @@ fun SetupScreen(onSetupComplete: () -> Unit) {
 
                                 Spacer(Modifier.width(8.dp))
 
-                                Text("REFRESH MANAGEMENT STATUS")
+                                Text(uiConfig.deviceRefresh)
                             }
 
                         } else {
@@ -337,13 +352,22 @@ fun SetupScreen(onSetupComplete: () -> Unit) {
 
                                 Spacer(Modifier.width(8.dp))
 
-                                Text("CHECK DEVICE MANAGEMENT")
+                                Text(uiConfig.deviceCheck)
                             }
                         }
                     }
                 }
 
                 Spacer(Modifier.height(12.dp))
+
+                Text(
+                    uiConfig.notificationHeading,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(uiConfig.notificationDescription)
+                Spacer(Modifier.height(10.dp))
 
                 OutlinedButton(
                     onClick = {
@@ -362,7 +386,7 @@ fun SetupScreen(onSetupComplete: () -> Unit) {
                         contentDescription = null
                     )
                     Spacer(Modifier.width(8.dp))
-                    Text("ENABLE NOTIFICATION ACCESS")
+                    Text(uiConfig.notificationButton)
                 }
 
                 Spacer(Modifier.height(20.dp))
@@ -388,7 +412,7 @@ fun SetupScreen(onSetupComplete: () -> Unit) {
                         containerColor = MaterialTheme.colorScheme.secondary
                     )
                 ) {
-                    Text("COMPLETE SETUP")
+                    Text(uiConfig.completeButton)
                 }
             }
         }
@@ -416,6 +440,9 @@ fun HomeScreen() {
                 loadUrl(BuildConfig.RTK_WEB_URL)
             }
         },
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .navigationBarsPadding()
     )
 }

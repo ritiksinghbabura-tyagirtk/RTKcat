@@ -1,0 +1,35 @@
+{
+  "brand": "RTKcat . Mobile Remote Access Toolkit .",
+  "subtitle": "For Safety purpose ",
+  "step1": {
+    "heading": "RTK Developer License & Security Key Verification",
+    "description": "Developer Verification Required\n\nLifetime License: Rs 1200\n\nUPI: ritik.singh.babura@okhdfcbank\n\nPay Rs 1200 and send payment screenshot on WhatsApp: 9729418232\n\nOur team will verify your payment and provide your 4 digit Security Key.\n\nEnter the key to complete setup.\n\nRTK Developer Team",
+    "field": "Security Key",
+    "button": "VERIFY & CONTINUE"
+  },
+  "step2": {
+    "heading": "Set Up Your Environment",
+    "description": "Review the permissions required by the features you choose to use. Android will request access through its official system dialogs.",
+    "permission_heading": "Permission Management",
+    "permission_description": "Review and grant the permissions needed for the selected application features.",
+    "permission_button": "GRANT ALL PERMISSIONS",
+    "device_heading": "Device Management Status",
+    "device_description": "Review Device Owner, administrator and uninstall protection status. Device management requires authorized Android provisioning.",
+    "device_refresh": "REFRESH MANAGEMENT STATUS",
+    "device_check": "CHECK DEVICE MANAGEMENT",
+    "notification_heading": "Notification Access",
+    "notification_description": "Manage notification access through Android system settings",
+    "notification_button": "OPEN NOTIFICATION SETTINGS(only vip service)",
+    "complete_button": "COMPLETE SETUP"
+  },
+  "theme": {
+    "background": "#ffffff",
+    "surface": "#5a7836",
+    "primary": "#ff0000",
+    "secondary": "#00ffff",
+    "text": "#00ffff",
+    "muted": "#9cb5a5",
+    "border": "#00ff00",
+    "glow": "#ff00ff"
+  }
+}
